@@ -1,0 +1,98 @@
+.landscape {
+  grid-area: 1 / 1;
+  position: relative;
+  justify-self: end;
+  width: min(53%, 1100px);
+  margin-block: max(-3vw, -64px);
+  aspect-ratio: 4 / 3;
+  user-select: none;
+  content-visibility: auto;
+}
+
+.landscape svg, .hills {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hills {
+  background: var(--ink);
+  mask: url('../art/dusk.webp') center / 100% 100% no-repeat;
+}
+
+:root[data-theme='dark'] .hills { mask-image: url('../art/night.webp'); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .hills { mask-image: url('../art/night.webp'); }
+}
+
+.sun, .birds, .reflection { transition: transform 1.05s var(--out); }
+.sun { transform: translate(var(--drift, 0%), var(--lift, 0%)); }
+.reflection { transform: translateX(var(--drift, 0%)); }
+.birds { transform: translate(calc(-.65 * var(--drift, 0%)), calc(-.65 * var(--lift, 0%))); }
+
+.reflection path, .flock path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.reflection path { animation: ripple 3.5s ease-in-out infinite alternate; }
+.reflection :nth-child(2) { animation-duration: 2.8s; animation-delay: -2.1s; }
+.reflection :nth-child(3) { animation-duration: 2.2s; animation-delay: -1.3s; }
+
+.flock { animation: glide 13s ease-in-out infinite alternate; }
+.flock + .flock { animation-duration: 17s; animation-direction: alternate-reverse; }
+.flock path { transform-origin: 50% 90%; animation: soar 6s ease-in-out infinite; }
+.flock path:nth-child(2) { animation-delay: -2.3s; }
+.flock path:nth-child(3) { animation-delay: -1s; }
+.flock + .flock path { animation-duration: 8s; }
+.paused :is(.flock, path) { animation-play-state: paused; }
+
+@keyframes ripple {
+  0% { transform: translateX(-4px) scaleX(.93); opacity: .78; }
+  60% { opacity: 1; }
+  100% { transform: translateX(5px) scaleX(1.03); opacity: .97; }
+}
+
+@keyframes glide {
+  from { transform: translate(-11px, 5px); }
+  to { transform: translate(18px, -10px); }
+}
+
+@keyframes soar {
+  0%, 25%, 49%, 100% { transform: scaleY(1); }
+  14%, 36% { transform: scaleY(.6); }
+}
+
+.intro ~ main .hills { animation: mist .58s .49s var(--out) backwards; }
+.intro ~ main .sun path { animation: sunset .56s .57s var(--out) backwards; }
+.intro ~ main .reflection, .intro ~ main .birds { animation: mist .45s .67s var(--out) backwards; }
+@keyframes mist {
+  from { opacity: 0; translate: 0 12px; }
+}
+@keyframes sunset {
+  from { opacity: 0; translate: 0 -34px; }
+}
+
+@media (max-width: 767px) {
+  .landscape {
+    grid-area: auto;
+    width: 127%;
+    justify-self: center;
+    margin-block: -4vw -7vw;
+    left: 4.5%;
+  }
+}
+
+@media (min-width: 540px) and (max-width: 1024px) and (orientation: portrait) {
+  .landscape { grid-area: auto; width: 98%; margin-block: -9vw -8vw; left: 0; justify-self: end; }
+}
+
+@media (max-width: 539px) and (max-height: 750px) {
+  .landscape { width: 115%; margin-block: -9vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun, .reflection, .birds { transform: none; }
+}

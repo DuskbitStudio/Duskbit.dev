@@ -1,106 +1,46 @@
-import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { Arrow } from './Icons'
+import { HeroLandscape } from './HeroLandscape'
 import './Hero.css'
 
-interface HeroProps {
-  assembled: boolean
-}
-
-/**
- * Reads the frame's real width and gutter so the dimension line and the
- * spec table describe the layout as rendered, not as designed at 1440.
- */
-function useFrameMetrics() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [metrics, setMetrics] = useState({ width: 1200, gutter: 24 })
-
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const measure = () => {
-      setMetrics({
-        width: Math.round(el.clientWidth),
-        gutter: Math.round(parseFloat(getComputedStyle(el).columnGap) || 24),
-      })
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
-  return { ref, ...metrics }
-}
-
-export function Hero({ assembled }: HeroProps) {
-  const { ref, width, gutter } = useFrameMetrics()
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(width * f))
-  const dimWrapRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    let raf = 0
-    const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const y = Math.min(scrollY, innerHeight)
-        dimWrapRef.current?.style.setProperty('--dim-shift', `${(y * -0.06).toFixed(2)}px`)
-      })
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
+export function Hero() {
+  const [paused, setPaused] = useState(false)
 
   return (
-    <section className="hero" aria-labelledby="wordmark">
-      <div className="wrap">
-        <div className="colgrid" ref={ref} aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => <i key={i} />)}
-        </div>
-
-        <div className="hero-top mono">
-          <span>Duskbit — 暮点工作室</span>
-          <span>Plate 01 / Type specimen</span>
-        </div>
-
-        <div className="plate">
-          <h1 className="wordmark" id="wordmark">Duskbit</h1>
-        </div>
-
-        <div
-          ref={dimWrapRef}
-          className="dim-parallax-wrap"
-          style={{ '--dim-shift': '0px' } as CSSProperties}
-        >
-          <div className={`dim${assembled ? ' is-assembled' : ''}`} aria-hidden="true">
-            <span className="dim-cap l" />
-            <span className="dim-line" />
-            <span className="dim-tick t25" />
-            <span className="dim-tick t50" />
-            <span className="dim-tick t75" />
-            <span className="dim-cap r" />
-          </div>
-          <div className="dim-labels" aria-hidden="true">
-            {ticks.map((t, i) => <span key={i}>{t}</span>)}
-          </div>
-        </div>
-
-        <div className="hero-bottom">
-          <dl className="spec mono" aria-label="版面参数">
-            <div><dt>Scale</dt><dd>1 : 1</dd></div>
-            <div><dt>Columns</dt><dd>12</dd></div>
-            <div><dt>Gutter</dt><dd>{gutter}</dd></div>
-            <div><dt>Unit</dt><dd>8</dd></div>
-          </dl>
-
-          <p className="lede">
-            暮色里的一个点。
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-grid">
+        <div className="hero-copy wrap">
+          <p className="hero-kicker eyebrow mono" lang="en">Independent Software Studio</p>
+          <h1 id="hero-title">Duskbit<span aria-hidden="true" /></h1>
+          <p className="hero-intro">
+            <strong>暮点工作室</strong>
+            <span>一家专注于日常工具的独立软件工作室。</span>
           </p>
+          <div className="hero-actions">
+            <a className="action" href="#products">
+              探索产品 <span className="action-icon"><Arrow angle={45} /></span>
+            </a>
+            <a className="about-link" href="#about">关于我们 <Arrow angle={45} size={18} /></a>
+          </div>
         </div>
+        <HeroLandscape paused={paused} />
+      </div>
+
+      <div className="hero-foot wrap">
+        <a className="scroll-cue mono" href="#products" aria-label="向下滚动至产品">
+          <span className="round"><Arrow angle={90} size={19} /></span>
+          Scroll down
+        </a>
+        <button
+          className="motion-control round"
+          type="button"
+          aria-label={paused ? '播放山景动效' : '暂停山景动效'}
+          onClick={() => setPaused(value => !value)}
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d={paused ? 'M5 3l11 7-11 7z' : 'M5.5 4h3v12h-3z M11.5 4h3v12h-3z'} />
+          </svg>
+        </button>
       </div>
     </section>
   )

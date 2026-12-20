@@ -1,62 +1,43 @@
-import { useInView } from '../hooks/useInView'
 import { people } from '../content/people'
+import { Arrow } from './Icons'
 import { Section } from './Section'
 import './About.css'
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 export function About() {
-  const bodyView = useInView<HTMLDivElement>()
-  const railView = useInView<HTMLElement>()
-
   return (
-    <Section id="about" index={2} title="关于" en="About" meta="Studio / 工作室">
-      <div className="about-grid">
-        <aside ref={railView.ref} className={`rail${railView.inView ? ' is-in' : ''}`}>
-          <span className="mono">Col. 01—03</span>
-          <p className="rail-zh">关于工作室</p>
-          <div className="rail-scale" aria-hidden="true" />
-          <span className="rail-foot mono">
-            Predecessor — <a href="https://feedra.org" rel="noopener">feedra.org</a>
-          </span>
-        </aside>
-
-        <div ref={bodyView.ref} className={`about-body reveal${bodyView.inView ? ' is-in' : ''}`}>
-          <p>暮点工作室（Duskbit）是一家独立软件工作室。</p>
-          <p>
-            Duskbit 的前身是 <span className="dim-word">Feedra</span>（<a href="https://feedra.org" rel="noopener">feedra.org</a>），一个独立运营的软件项目。
+    <Section id="about" index={2} title="关于我们" en="About">
+      <div className="about-layout">
+        <div className="about-story">
+          <p className="history">
+            <a href="https://feedra.org" rel="noopener noreferrer">Feedra</a>
+            <Arrow size={40} />
+            Duskbit
           </p>
-          <p>产品数量不多，持续维护。</p>
-
-          <div className="people" aria-label="成员">
-            <div className="people-head mono" aria-hidden="true">
-              <span>No.</span>
-              <span>成员</span>
-              <span>链接</span>
-            </div>
-            {people.map((person, i) => (
-              <div className="person-row" key={person.name}>
-                <span className="person-idx mono">{pad(i + 1)}</span>
-                <div className="person-info">
-                  <span className="person-name">{person.name}</span>
-                  {person.role && <span className="person-role mono">{person.role}</span>}
-                </div>
-                <div className="person-links">
-                  {person.links.map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="person-link mono"
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </div>
+          <p>
+            暮点工作室的前身是独立软件项目 <a href="https://feedra.org" rel="noopener noreferrer">Feedra</a>。
+            如今，我们专注于开发和长期维护日常使用的软件工具。
+          </p>
+        </div>
+        <div className="people" aria-label="工作室成员">
+          <p className="eyebrow mono">工作室成员</p>
+          {people.map(person => (
+            <div className="person" key={person.name}>
+              <h3>{person.name} {person.role && <small>{person.role}</small>}</h3>
+              <div className="person-links">
+                {person.links.map(link => (
+                  <a
+                    key={link.label}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${person.name} · ${link.label}`}
+                  >
+                    {link.label} <Arrow angle={-45} size={17} />
+                  </a>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </Section>
